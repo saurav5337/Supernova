@@ -9,6 +9,52 @@
   <link rel="icon" type="image/png" href="supernova-website/src/img/logo-mark.png">
   <link rel="stylesheet" href="supernova-website/src/css/style.css">
   <script src="/supernova-website/src/js/main.js" defer></script>
+  <script>
+  // Initialize EmailJS
+  emailjs.init({
+    publicKey: "wsjK2tWYQfCMlw8_G"
+  });
+
+  const form = document.getElementById("contactForm");
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const button = form.querySelector('button[type="submit"]');
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    const templateParams = {
+      name: form.querySelector('[name="name"]').value,
+      company: form.querySelector('[name="company"]').value,
+      email: form.querySelector('[name="email"]').value,
+      role: form.querySelector('[name="role"]').value,
+      fruit: form.querySelector('[name="fruit"]').value,
+      message: form.querySelector('[name="message"]').value,
+      time: new Date().toLocaleString()
+    };
+
+    try {
+      await emailjs.send(
+        "service_8x2xxtb",
+        "template_45mkri4",
+        templateParams
+      );
+
+      alert("Your inquiry has been submitted successfully!");
+      form.reset();
+
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+      alert("Unable to submit inquiry. Please try again.");
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Prepare Inquiry";
+    }
+  });
+</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -113,11 +159,7 @@
           <p>Have a fruit requirement, sourcing opportunity or partnership in mind? Send us your details and we can start a conversation.</p>
           <div class="contact-detail"><span>Email us directly</span><a href="mailto:saurav.jagtap8200@gmail.com">saurav.jagtap8200@gmail.com <span aria-hidden="true">↗</span></a></div>
         </div>
-        <form class="form" id="contactForm" action="https://formsubmit.co/saurav.jagtap8200@gmail.com" method="POST">
-          <input type="hidden" name="_subject" value="New website inquiry — Supernova FruitCorp Distribution">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_url" id="formUrl" value="">
-          <div hidden><label for="honey">Leave this field blank</label><input type="text" name="_honey" id="honey" tabindex="-1" autocomplete="off"></div>
+        <form class="form" id="contactForm">
           <div class="field"><label for="name">Your name *</label><input id="name" name="name" placeholder="Full name" autocomplete="name" maxlength="100" required></div>
           <div class="field"><label for="company">Company</label><input id="company" name="company" placeholder="Company name" autocomplete="organization" maxlength="150"></div>
           <div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" maxlength="254" required></div>
@@ -125,7 +167,7 @@
           <div class="field full"><label for="fruit">Fruit of interest</label><select id="fruit" name="fruit"><option value="">Select a fruit (optional)</option><option>Apples</option><option>Kiwi</option><option>Grapes</option><option>Oranges</option><option>Blueberries</option><option>Pears</option><option>Multiple fruits</option><option>Other</option></select></div>
           <div class="field full"><label for="message">Your inquiry *</label><textarea id="message" name="message" placeholder="Share your required quantities, varieties or partnership idea..." rows="5" maxlength="3000" required></textarea></div>
           <button class="btn submit" type="submit">Send inquiry <span aria-hidden="true">↗</span></button>
-          <p class="form-note" id="formNote">Your details are submitted through FormSubmit to our inquiry email. Please share business contact details only.</p>
+          <p class="form-note" id="formNote">Your inquiry will be emailed to our team. Please share business contact details only.</p>
           <p class="form-status" id="formStatus" role="status" hidden></p>
         </form>
       </div>
@@ -139,5 +181,65 @@
     </div>
     <div class="wrap copyright">© <span id="year">2027</span> Supernova FruitCorp Distribution. All rights reserved.</div>
   </footer>
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    emailjs.init({
+      publicKey: "wsjK2tWYQfCMlw8_G"
+    });
+
+    const contactForm = document.getElementById("contactForm");
+    const formStatus = document.getElementById("formStatus");
+
+    if (contactForm) {
+      contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (!contactForm.reportValidity()) return;
+
+        const submitButton = contactForm.querySelector('button[type="submit"]');
+        const originalButtonHTML = submitButton.innerHTML;
+
+        const templateParams = {
+          name: contactForm.elements["name"].value.trim(),
+          company: contactForm.elements["company"].value.trim(),
+          email: contactForm.elements["email"].value.trim(),
+          role: contactForm.elements["role"].value,
+          fruit: contactForm.elements["fruit"].value,
+          message: contactForm.elements["message"].value.trim(),
+          time: new Date().toLocaleString()
+        };
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
+        formStatus.hidden = false;
+        formStatus.textContent = "Submitting your inquiry...";
+
+        try {
+          await emailjs.send(
+            "service_8x2xxtb",
+            "template_45mkri4",
+            templateParams
+          );
+
+          formStatus.textContent =
+            "Thank you! Your inquiry has been sent successfully.";
+          contactForm.reset();
+
+        } catch (error) {
+          console.error("EmailJS submission failed:", error);
+          formStatus.textContent =
+            "Sorry, your inquiry could not be sent. Please try again or email us directly.";
+
+        } finally {
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalButtonHTML;
+        }
+      });
+    }
+  </script>
+
 </body>
 </html>
